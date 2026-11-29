@@ -7,7 +7,7 @@ import {
   getByCategory,
 } from '@/lib/articles'
 import { loadWire } from '@/lib/feeds'
-import { CATEGORIES, categoryLabel, SITE_NAME, SITE_DESCRIPTION, absUrl } from '@/lib/site'
+import { CATEGORIES, categoryLabel, SITE_NAME, SITE_DESCRIPTION, absUrl, fallbackCoverImage } from '@/lib/site'
 import StoryCard from '@/components/StoryCard'
 import WireCard from '@/components/WireCard'
 import MixedGrid, { mixGrid } from '@/components/MixedGrid'
@@ -32,7 +32,7 @@ export async function generateMetadata() {
   // nothing targeted the brand or the "kenya news today" head term.
   const title = `${SITE_NAME} — Kenya News, Breaking News and World Headlines`
   const description = SITE_DESCRIPTION
-  const image = lead ? absUrl(lead.cover_image_url) : null
+  const image = absUrl(lead?.cover_image_url) || fallbackCoverImage()
 
   const og = {
     title,

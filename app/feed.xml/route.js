@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { SITE_NAME, SITE_DESCRIPTION, siteUrl, categoryLabel } from '@/lib/site'
+import { SITE_NAME, SITE_DESCRIPTION, siteUrl, categoryLabel, fallbackCoverImage } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,11 +14,12 @@ function esc(s) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+    .replace(/\"/g, '&quot;')
 }
 
 export async function GET() {
   const base = siteUrl()
+  const fb = fallbackCoverImage()
 
   let articles = []
   try {
@@ -40,7 +41,7 @@ export async function GET() {
         ? /^https?:/.test(a.cover_image_url)
           ? a.cover_image_url
           : `${base}${a.cover_image_url.startsWith('/') ? '' : '/'}${a.cover_image_url}`
-        : null
+        : fb
       return `    <item>
       <title>${esc(a.title)}</title>
       <link>${url}</link>
@@ -61,8 +62,7 @@ export async function GET() {
     <description>${esc(SITE_DESCRIPTION)}</description>
     <language>en-ke</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml"/>
-${items}
+    <atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml"/>\n${items}
   </channel>
 </rss>`
 

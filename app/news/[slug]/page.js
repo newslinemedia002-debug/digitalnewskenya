@@ -2,11 +2,12 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createPublicClient } from '@/lib/supabase/server'
 import { getArticleBySlug, getByCategory, getLatest, LIST_FIELDS } from '@/lib/articles'
-import { SITE_NAME, categoryLabel, formatDate, absUrl, siteUrl } from '@/lib/site'
+import { SITE_NAME, categoryLabel, formatDate, absUrl, siteUrl, coverImageUrl, fallbackCoverImage } from '@/lib/site'
 import ArticleBody from '@/components/ArticleBody'
 import ViewTracker from '@/components/ViewTracker'
 import StoryCard from '@/components/StoryCard'
 import MostRead from '@/components/MostRead'
+import CoverImage from '@/components/CoverImage'
 import styles from '@/app/article.module.css'
 
 export const revalidate = 300
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }) {
   const article = await getArticleBySlug(supabase, slug)
   if (!article) return { title: 'Story not found' }
 
-  const image = absUrl(article.cover_image_url)
+  const image = coverImageUrl(article.cover_image_url)
   const url = `/news/${article.slug}`
   // Some stories are filed without an excerpt. Fall back to the opening of the
   // body so the page still ships a real description instead of an empty one.
@@ -68,7 +69,8 @@ export default async function ArticlePage({ params }) {
     getLatest(supabase, { limit: 4 }).catch(() => []),
   ])
 
-  const image = absUrl(article.cover_image_url)
+  const image = coverImageUrl(article.cover_image_url)
+  const fb = fallbackCoverImage()
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -100,7 +102,7 @@ export default async function ArticlePage({ params }) {
         name: categoryLabel(article.category),
         item: `${siteUrl()}/section/${article.category}`,
       },
-      { '@type': 'ListItem', position: 3, name: article.title }
+      { '@type': 'ListItem', position: 3, name: article.title },
     ],
   }
 
@@ -134,7 +136,7 @@ export default async function ArticlePage({ params }) {
 
       {image && (
         <figure className={styles.hero}>
-          <img src={image} alt={article.title} />
+          <CoverImage src={image} alt={article.title} className={styles.heroImg} />
         </figure>
       )}
 
@@ -147,7 +149,9 @@ export default async function ArticlePage({ params }) {
             <Link href={`/section/${article.category}`} className={styles.tag}>
               {categoryLabel(article.category)}
             </Link>
-            <Link href="/" className={styles.tag}>Latest stories</Link>
+            <Link href="/" className={styles.tag}>
+              Latest stories
+            </Link>
             <span className={`${styles.tag} ${styles.share}`} style={{ borderStyle: 'dashed' }}>
               Copy this page’s link to share it
             </span>

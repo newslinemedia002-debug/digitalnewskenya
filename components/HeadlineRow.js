@@ -1,5 +1,7 @@
+'use client'
+
 import Link from 'next/link'
-import { categoryLabel, relativeTime } from '@/lib/site'
+import { categoryLabel, relativeTime, coverImageUrl, fallbackCoverImage } from '@/lib/site'
 import styles from './Stories.module.css'
 
 /**
@@ -12,7 +14,8 @@ import styles from './Stories.module.css'
 export default function HeadlineRow({ entry }) {
   const { wire, item } = entry
   const href = wire ? `/wire/${item.id}` : `/news/${item.slug}`
-  const img = wire ? item.image_url : item.cover_image_url
+  const img = coverImageUrl(wire ? item.image_url : item.cover_image_url)
+  const fb = fallbackCoverImage()
   const time = wire ? item.published_at : item.published_at || item.created_at
   const source = wire ? item.source : categoryLabel(item.category)
 
@@ -30,7 +33,7 @@ export default function HeadlineRow({ entry }) {
           </div>
           {img && (
             <div className={styles.feedThumb}>
-              <img src={img} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
+              <img src={img} alt={item.title} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { if (fb && e.target.src !== fb) e.target.src = fb }} />
             </div>
           )}
         </div>

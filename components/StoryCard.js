@@ -1,5 +1,8 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { categoryLabel, relativeTime } from '@/lib/site'
+import { categoryLabel, relativeTime, coverImageUrl, fallbackCoverImage } from '@/lib/site'
 import styles from './Stories.module.css'
 
 function Meta({ article }) {
@@ -15,12 +18,25 @@ function Meta({ article }) {
 export default function StoryCard({ article, variant = 'card' }) {
   const href = `/news/${article.slug}`
   const showImage = variant === 'lead' || variant === 'card'
+  const src = coverImageUrl(article.cover_image_url)
+  const fb = fallbackCoverImage()
+  const imgRef = useRef(null)
+
+  useEffect(() => {
+    if (!imgRef.current || !fb) return
+    const timer = setTimeout(() => {
+      if (imgRef.current && !imgRef.current.complete && imgRef.current.src !== fb) {
+        imgRef.current.src = fb
+      }
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [src, fb])
 
   return (
     <article className={`${styles.card} ${styles[variant]}`}>
-      {showImage && article.cover_image_url && (
+      {showImage && src && (
         <Link href={href} className={styles.cardMedia} tabIndex={-1} aria-hidden="true">
-          <img src={article.cover_image_url} alt={article.title} loading={variant === 'lead' ? 'eager' : 'lazy'} referrerPolicy="no-referrer" />
+          <img ref={imgRef} src={src} alt={article.title} loading={variant === 'lead' ? 'eager' : 'lazy'} referrerPolicy="no-referrer" onError={(e) => { if (fb && e.target.src !== fb) e.target.src = fb }} />
         </Link>
       )}
       {article.is_breaking && variant === 'lead' && (

@@ -1,5 +1,7 @@
+'use client'
+
 import Link from 'next/link'
-import { relativeTime } from '@/lib/site'
+import { relativeTime, coverImageUrl, fallbackCoverImage } from '@/lib/site'
 import styles from './Stories.module.css'
 
 /**
@@ -8,6 +10,7 @@ import styles from './Stories.module.css'
  */
 export default function FeedList({ items, withThumbs = false }) {
   if (!items?.length) return null
+  const fb = fallbackCoverImage()
   return (
     <ul className={styles.feedList}>
       {items.map((item) => (
@@ -25,7 +28,7 @@ export default function FeedList({ items, withThumbs = false }) {
               </div>
               {withThumbs && item.image_url && (
                 <div className={styles.feedThumb}>
-                  <img src={item.image_url} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={coverImageUrl(item.image_url)} alt={item.title} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { if (fb && e.target.src !== fb) e.target.src = fb }} />
                 </div>
               )}
             </div>

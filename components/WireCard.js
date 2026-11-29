@@ -1,5 +1,7 @@
+'use client'
+
 import Link from 'next/link'
-import { relativeTime } from '@/lib/site'
+import { relativeTime, coverImageUrl, fallbackCoverImage } from '@/lib/site'
 import styles from './Stories.module.css'
 
 /**
@@ -10,12 +12,14 @@ import styles from './Stories.module.css'
 export default function WireCard({ item, variant = 'card' }) {
   const href = `/wire/${item.id}`
   const showImage = variant === 'lead' || variant === 'card'
+  const src = coverImageUrl(item.image_url)
+  const fb = fallbackCoverImage()
 
   return (
     <article className={`${styles.card} ${styles[variant]}`}>
-      {showImage && item.image_url && (
+      {showImage && src && (
         <Link href={href} className={styles.cardMedia} tabIndex={-1} aria-hidden="true">
-          <img src={item.image_url} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
+          <img src={src} alt={item.title} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { if (fb && e.target.src !== fb) e.target.src = fb }} />
         </Link>
       )}
       <h3 className={styles.cardTitle}>
