@@ -38,12 +38,13 @@ function readArticleFields(formData) {
   const content = String(formData.get('content') || '').trim()
   const rawCat = String(formData.get('category') || 'world')
   const category = CATEGORIES.includes(rawCat) ? rawCat : 'world'
-  const intent = String(formData.get('intent') || 'draft') === 'pending' ? 'pending' : 'draft'
+  const intent = String(formData.get('intent') || 'draft')
   return { title, excerpt, content, category, intent }
 }
 
 export async function createArticle(prevState, formData) {
-  const { supabase, user } = await requireUser('/dashboard')
+  const { supabase, user, profile } = await requireUser('/dashboard')
+  const isAdmin = profile.role === 'admin'
   const { title, excerpt, content, category, intent } = readArticleFields(formData)
 
   if (!title) return { error: 'Give the article a headline.' }
@@ -61,6 +62,14 @@ export async function createArticle(prevState, formData) {
     return { error: 'Every story needs a cover image — upload one or paste an image URL.' }
   }
 
+  const requestedStatus =
+    intent === 'pending'
+      ? 'pending'
+      : isAdmin && intent === 'published'
+        ? 'published'
+        : 'draft'
+  const publishNow = requestedStatus === 'published'
+
   const slug = await uniqueSlug(supabase, title)
   const { error } = await supabase.from('articles').insert({
     author_id: user.id,
@@ -70,12 +79,19 @@ export async function createArticle(prevState, formData) {
     content,
     cover_image_url: coverUrl || null,
     category,
-    status: intent,
+    status: requestedStatus,
+    ...(publishNow ? { published_at: new Date().toISOString() } : {}),
   })
   if (error) return { error: `Could not save article: ${error.message}` }
 
   revalidatePath('/', 'layout')
-  redirect(intent === 'pending' ? '/dashboard?submitted=1' : '/dashboard?created=1')
+  redirect(
+    requestedStatus === 'published'
+      ? '/dashboard?published=1'
+      : requestedStatus === 'pending'
+        ? '/dashboard?submitted=1'
+        : '/dashboard?created=1'
+  )
 }
 
 export async function updateArticle(id, prevState, formData) {

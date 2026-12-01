@@ -126,10 +126,16 @@ export default function ArticleForm({ mode, action, article = null, isAdmin = fa
       </div>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-        <button className="btn" type="submit" name="intent" value="draft" disabled={pending}>
-          {pending ? 'Saving…' : mode === 'create' ? 'Save draft' : 'Save changes'}
-        </button>
-        {mode === 'create' && (
+        {mode === 'create' && isAdmin ? (
+          <button className="btn" type="submit" name="intent" value="published" disabled={pending}>
+            {pending ? 'Publishing…' : 'Publish'}
+          </button>
+        ) : (
+          <button className="btn" type="submit" name="intent" value="draft" disabled={pending}>
+            {pending ? 'Saving…' : mode === 'create' ? 'Save draft' : 'Save changes'}
+          </button>
+        )}
+        {mode === 'create' && !isAdmin && (
           <button className="btn btnGhost" type="submit" name="intent" value="pending" disabled={pending}>
             {pending ? 'Saving…' : 'Save & submit for review'}
           </button>

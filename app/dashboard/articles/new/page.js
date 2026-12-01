@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function NewArticlePage() {
   const { profile } = await requireUser('/dashboard/articles/new')
+  const isAdmin = profile.role === 'admin'
 
   return (
     <div className={`container ${styles.page}`}>
@@ -15,7 +16,9 @@ export default async function NewArticlePage() {
         <div>
           <h1 className={styles.title}>New article</h1>
           <p className={styles.sub}>
-            Write it, then keep it as a draft or send it straight for admin review.
+            {isAdmin
+              ? 'Write it and publish it live — no review needed.'
+              : 'Write it, then keep it as a draft or send it straight for admin review.'}
           </p>
         </div>
       </div>

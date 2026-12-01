@@ -10,6 +10,7 @@ const MESSAGES = {
   created: ['success', 'Draft saved. You can submit it for review whenever it is ready.'],
   submitted: ['success', 'Story submitted for review — an admin will publish it.'],
   withdrawn: ['info', 'Story moved back to your drafts.'],
+  published: ['success', 'Story published and live.'],
   updated: ['success', 'Changes saved.'],
   deleted: ['success', 'Story deleted.'],
   created_user: ['success', 'Done.'],
