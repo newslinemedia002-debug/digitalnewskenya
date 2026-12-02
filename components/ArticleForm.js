@@ -40,7 +40,7 @@ export default function ArticleForm({ mode, action, article = null, isAdmin = fa
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 16 }}>
         <label className="field">
           <span>Section</span>
-          <select className="select" name="category" defaultValue={article?.category || 'world'}>
+          <select className="select" name="category" defaultValue={article?.category || 'kenya'}>
             {CATEGORIES.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.label}
@@ -52,7 +52,7 @@ export default function ArticleForm({ mode, action, article = null, isAdmin = fa
         {isAdmin && (
           <label className="field">
             <span>Status</span>
-            <select className="select" name="status" defaultValue={article?.status || 'draft'}>
+            <select className="select" name="status" defaultValue={article?.status || 'published'}>
               {['draft', 'pending', 'published', 'rejected'].map((s) => (
                 <option key={s} value={s}>
                   {STATUS_LABEL[s]}
